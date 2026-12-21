@@ -1,0 +1,30 @@
+{
+  "name": "ກອງຈັນ ວັດສະດຸກໍ່ສ້າງ — ລະບົບອອກບິນ",
+  "short_name": "ກອງຈັນ ອອກບິນ",
+  "description": "ແອັບອອກບິນຮ້ານ ກອງຈັນ ວັດສະດຸກໍ່ສ້າງ ງ່າຍສຳລັບຜູ້ສູງໄວ",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F4EF",
+  "theme_color": "#1B3A5C",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

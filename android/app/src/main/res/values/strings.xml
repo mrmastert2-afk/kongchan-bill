@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ກອງຈັນ ອອກບິນ</string>
+    <string name="title_activity_main">ກອງຈັນ ອອກບິນ</string>
+    <string name="package_name">la.kongchan.bill</string>
+    <string name="custom_url_scheme">la.kongchan.bill</string>
+</resources>

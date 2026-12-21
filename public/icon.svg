@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" fill="none">
+  <rect width="192" height="192" rx="40" fill="#1B3A5C"/>
+  <!-- Receipt sheet -->
+  <path d="M52 38C52 31.3726 57.3726 26 64 26H128C134.627 26 140 31.3726 140 38V160L129 152L118 160L107 152L96 160L85 152L74 160L63 152L52 160V38Z" fill="#F6F4EF"/>
+  <!-- Header accent strip -->
+  <rect x="52" y="26" width="88" height="28" rx="12" fill="#C84B14"/>
+  <rect x="52" y="42" width="88" height="12" fill="#C84B14"/>
+  <!-- Brick / construction mark inside header -->
+  <rect x="74" y="34" width="20" height="10" rx="2" fill="#F6F4EF" opacity="0.95"/>
+  <rect x="98" y="34" width="20" height="10" rx="2" fill="#F6F4EF" opacity="0.95"/>
+  <!-- Bill lines -->
+  <rect x="68" y="72" width="56" height="9" rx="4.5" fill="#1B3A5C" opacity="0.85"/>
+  <rect x="68" y="92" width="36" height="8" rx="4" fill="#64748B" opacity="0.65"/>
+  <rect x="112" y="92" width="12" height="8" rx="4" fill="#C84B14" opacity="0.9"/>
+  <rect x="68" y="110" width="38" height="8" rx="4" fill="#64748B" opacity="0.65"/>
+  <rect x="112" y="110" width="12" height="8" rx="4" fill="#C84B14" opacity="0.9"/>
+  <!-- Paid checkmark stamp -->
+  <circle cx="96" cy="134" r="13" fill="#157A45"/>
+  <path d="M90 134L94 138L102 129" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

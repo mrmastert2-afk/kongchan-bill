@@ -1,0 +1,125 @@
+@import "@fontsource/noto-sans-lao/400.css";
+@import "@fontsource/noto-sans-lao/600.css";
+@import "@fontsource/noto-sans-lao/700.css";
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Saysettha OT";
+  src: url("/fonts/SaysetOT.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg-paper: #f6f4ef;
+  --surface: #ffffff;
+  --surface-muted: #faf9f6;
+  --border-warm: #ddd6c8;
+  --navy: #1b3a5c;
+  --navy-dark: #132b45;
+  --terracotta: #c84b14;
+  --terracotta-dark: #9c380c;
+  --ink: #1a1c1e;
+  --ink-muted: #525b66;
+  --paid-bg: #e7f6ee;
+  --paid-fg: #157a45;
+  --partial-bg: #fef3dc;
+  --partial-fg: #a65e00;
+  --unpaid-bg: #fdecee;
+  --unpaid-fg: #c1272d;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-paper);
+  color: var(--ink);
+  font-family: "Saysettha OT", "Noto Sans Lao", "Phetsarath OT", "Leelawadee UI", system-ui, sans-serif;
+  line-height: 1.6;
+  font-size: 17px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.stamp-badge {
+  transform: rotate(-5deg);
+  border-width: 3px;
+  border-style: solid;
+}
+
+/* Smooth focus ring for keyboard & accessibility */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+/* Clean safe-area padding for notched phones */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Hide number input spinners so elderly users don't accidentally hit tiny arrows */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+@media print {
+  @page {
+    size: auto;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-wrapper {
+    position: static !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .bill-print-area {
+    width: 100% !important;
+    max-width: 185mm !important;
+    margin: 0 auto !important;
+    border: 1.5px solid #1b3a5c !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
