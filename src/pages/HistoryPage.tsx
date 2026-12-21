@@ -737,7 +737,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
       {/* Bill Detail & Re-Share Modal */}
       {selectedBill && (
         <div
-          className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-[1px] overflow-y-auto p-3 sm:p-5 print-only-wrapper"
+          className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-[1px] overflow-y-auto p-1.5 sm:p-5 print-only-wrapper"
           role="dialog"
           aria-modal="true"
         >
@@ -758,7 +758,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
               </button>
             </div>
 
-            <div className="p-4 space-y-4 print-only-wrapper">
+            <div className="p-2.5 sm:p-4 space-y-4 print-only-wrapper">
               <BillReceiptCard
                 innerRef={modalReceiptRef}
                 shop={shop}

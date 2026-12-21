@@ -417,7 +417,7 @@ export const CreateBillPage: React.FC<CreateBillPageProps> = ({
         </div>
       </header>
 
-      <main className="max-w-2xl mx-auto px-4 pt-4">
+      <main className="max-w-2xl mx-auto px-2.5 sm:px-4 pt-4">
         {/* ================= STEP 1: PICK MATERIALS ================= */}
         {step === 1 && (
           <div className="space-y-4">

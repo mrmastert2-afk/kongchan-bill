@@ -26,22 +26,55 @@ function blobToBase64Data(blob: Blob): Promise<string> {
   });
 }
 
+// Always snapshot the bill at a spacious 580px width x 3x pixelRatio = 1,740px Ultra-HD JPG,
+// so even on narrow 360px phones the exported image is wide, compact, and razor-sharp.
+const EXPORT_WIDTH_PX = 580;
+
 export async function renderBillToBlob(node: HTMLElement): Promise<Blob> {
-  // Ensure self-hosted Saysettha OT font is loaded before snapshot
   if (document.fonts && document.fonts.ready) {
     await document.fonts.ready;
   }
-  const dataUrl = await toJpeg(node, {
-    cacheBust: true,
-    pixelRatio: 2.5,
-    quality: 0.95,
-    backgroundColor: '#FFFFFF',
-    skipAutoScale: true,
-  });
-  if (!dataUrl) {
-    throw new Error('ບໍ່ສາມາດສ້າງຮູບໃບບິນໄດ້');
+
+  const wrapper = document.createElement('div');
+  wrapper.style.position = 'fixed';
+  wrapper.style.left = '-10000px';
+  wrapper.style.top = '0';
+  wrapper.style.width = `${EXPORT_WIDTH_PX}px`;
+  wrapper.style.background = '#FFFFFF';
+  wrapper.style.zIndex = '-1';
+  wrapper.style.pointerEvents = 'none';
+
+  const clone = node.cloneNode(true) as HTMLElement;
+  clone.style.width = `${EXPORT_WIDTH_PX}px`;
+  clone.style.maxWidth = `${EXPORT_WIDTH_PX}px`;
+  clone.style.margin = '0';
+  clone.style.borderRadius = '0';
+  clone.style.boxShadow = 'none';
+
+  wrapper.appendChild(clone);
+  document.body.appendChild(wrapper);
+
+  try {
+    // Wait two frames so layout & images settle cleanly at 580px width
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+    );
+
+    const dataUrl = await toJpeg(clone, {
+      cacheBust: true,
+      width: EXPORT_WIDTH_PX,
+      pixelRatio: 3, // 580 * 3 = 1,740px Ultra-HD
+      quality: 0.98,
+      backgroundColor: '#FFFFFF',
+      skipAutoScale: true,
+    });
+    if (!dataUrl) {
+      throw new Error('ບໍ່ສາມາດສ້າງຮູບໃບບິນໄດ້');
+    }
+    return dataUrlToBlob(dataUrl, 'image/jpeg');
+  } finally {
+    document.body.removeChild(wrapper);
   }
-  return dataUrlToBlob(dataUrl, 'image/jpeg');
 }
 
 export function triggerBlobDownload(blob: Blob, filename: string): void {
@@ -70,7 +103,6 @@ export async function downloadBillImage(node: HTMLElement, billNo: string): Prom
       });
       return filename;
     } catch {
-      // Fallback: write to cache & open native share sheet so user can save/send
       const cached = await Filesystem.writeFile({
         path: filename,
         data: base64Data,
@@ -137,7 +169,6 @@ export async function shareBillImage(
       if (err instanceof DOMException && err.name === 'AbortError') {
         return 'cancelled';
       }
-      // Fallback to direct download if Web Share fails on desktop/browser
     }
   }
 

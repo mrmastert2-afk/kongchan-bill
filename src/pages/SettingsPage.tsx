@@ -157,7 +157,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const compressed = await compressQrImage(file, 500);
+      const compressed = await compressQrImage(file, 900);
       if (target === 'THB') setQrImageData(compressed);
       else setQrLakImageData(compressed);
       onToast(

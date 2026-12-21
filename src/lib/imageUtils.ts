@@ -1,4 +1,4 @@
-export async function compressQrImage(file: File, maxSize = 500): Promise<string> {
+export async function compressQrImage(file: File, maxSize = 900): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('ອ່ານໄຟລ໌ຮູບບໍ່ສຳເລັດ'));
