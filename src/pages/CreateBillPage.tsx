@@ -29,6 +29,7 @@ import { downloadBillImage, renderBillToBlob, shareBillImage } from '../lib/expo
 import { uploadBillImageToGDrive, type GDriveUploadResult } from '../lib/gdrive';
 import { saveBillWithItems } from '../lib/api';
 import { BillReceiptCard } from '../components/BillReceiptCard';
+import { ColumnPickerCard, type ColumnGroup } from '../components/ColumnPickerCard';
 import {
   COMMON_UNITS,
   PRODUCT_CATEGORIES,
@@ -109,18 +110,88 @@ export const CreateBillPage: React.FC<CreateBillPageProps> = ({
     [sortedProducts, popularity]
   );
 
-  const categories = useMemo(() => {
-    const set = new Set<string>(PRODUCT_CATEGORIES);
+  const isColumnProduct = (p: Product) => p.category.startsWith('ເສົາ');
+
+  const columnGroups = useMemo<ColumnGroup[]>(() => {
+    const map = new Map<string, { title: string; variants: Product[]; orderCount: number }>();
     for (const p of products) {
-      if (p.category?.trim()) set.add(p.category.trim());
+      if (!isColumnProduct(p)) continue;
+      let key = p.category;
+      let title = p.category;
+      if (p.category === 'ເສົາ 18×18') {
+        if (p.name.includes('F12')) {
+          key = 'ເສົາ 18×18 (F12)';
+          title = 'ເສົາ 18×18 (F12)';
+        } else if (p.name.includes('F10')) {
+          key = 'ເສົາ 18×18 (F10)';
+          title = 'ເສົາ 18×18 (F10)';
+        }
+      }
+      const entry = map.get(key) || { title, variants: [], orderCount: 0 };
+      entry.variants.push(p);
+      entry.orderCount += getOrderCountForProduct(p, popularity);
+      map.set(key, entry);
+    }
+
+    return Array.from(map.entries())
+      .map(([key, g]) => {
+        const sortedVariants = [...g.variants].sort((a, b) => a.sort_order - b.sort_order);
+        // Derive per-meter rate from 5m variant (or highest variant / 5)
+        const v5 = sortedVariants.find((v) => v.name.includes('5 ມ'));
+        const ratePerMeterThb = v5
+          ? Math.round((v5.price_thb / 5) * 100) / 100
+          : key.includes('13')
+            ? 180
+            : key.includes('15')
+              ? 250
+              : key.includes('F12')
+                ? 320
+                : 300;
+        return {
+          key,
+          title: g.title,
+          ratePerMeterThb,
+          variants: sortedVariants,
+          orderCount: g.orderCount,
+        };
+      })
+      .sort((a, b) => b.orderCount - a.orderCount);
+  }, [products, popularity]);
+
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    if (columnGroups.length > 0) set.add('ເສົາປູນ');
+    for (const c of PRODUCT_CATEGORIES) {
+      if (!c.startsWith('ເສົາ')) set.add(c);
+    }
+    for (const p of products) {
+      if (p.category?.trim() && !isColumnProduct(p)) set.add(p.category.trim());
     }
     const base = hasPopularItems ? ['ທັງໝົດ', '⭐ ຂາຍດີ'] : ['ທັງໝົດ'];
     return [...base, ...Array.from(set)];
-  }, [products, hasPopularItems]);
+  }, [products, hasPopularItems, columnGroups.length]);
+
+  const visibleColumnGroups = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return columnGroups.filter((g) => {
+      if (category === '⭐ ຂາຍດີ' && g.orderCount === 0) return false;
+      if (category !== 'ທັງໝົດ' && category !== '⭐ ຂາຍດີ' && category !== 'ເສົາປູນ') return false;
+      if (
+        q &&
+        !g.title.toLowerCase().includes(q) &&
+        !g.variants.some((v) => v.name.toLowerCase().includes(q))
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [columnGroups, category, search]);
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
     return sortedProducts.filter((p) => {
+      if (isColumnProduct(p)) return false; // Columns are shown in grouped ColumnPickerCard
+      if (category === 'ເສົາປູນ') return false;
       if (category === '⭐ ຂາຍດີ' && getOrderCountForProduct(p, popularity) === 0) return false;
       if (category !== 'ທັງໝົດ' && category !== '⭐ ຂາຍດີ' && p.category !== category) {
         return false;
@@ -600,9 +671,45 @@ export const CreateBillPage: React.FC<CreateBillPageProps> = ({
               </div>
             )}
 
+            {/* Grouped Column Size Sub-Selector Cards */}
+            {visibleColumnGroups.length > 0 && (
+              <div className="space-y-3">
+                {visibleColumnGroups.map((group) => (
+                  <ColumnPickerCard
+                    key={group.key}
+                    group={group}
+                    currency={draft.currency}
+                    exchangeRate={draft.exchange_rate}
+                    draftItems={draft.items}
+                    onAddProduct={addProduct}
+                    onUpdateItemQty={updateItemQty}
+                    onAddCustomColumn={(name, priceInBillCurrency) => {
+                      const existing = draft.items.find(
+                        (it) => !it.product_id && it.item_name === name
+                      );
+                      if (existing) {
+                        updateItemQty(existing.localId, existing.quantity + 1);
+                      } else {
+                        const newItem: DraftItem = {
+                          localId: `col-${Date.now()}`,
+                          product_id: null,
+                          item_name: name,
+                          unit: 'ຕົ້ນ',
+                          quantity: 1,
+                          unit_price: priceInBillCurrency,
+                        };
+                        onChangeDraft({ ...draft, items: [...draft.items, newItem] });
+                      }
+                      onToast(`ເພີ່ມ "${name}" ໃສ່ບິນແລ້ວ`, 'success');
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+
             {/* Catalog Products List */}
             <div className="space-y-3">
-              {filteredProducts.length === 0 ? (
+              {filteredProducts.length === 0 && visibleColumnGroups.length === 0 ? (
                 <div className="bg-white rounded-2xl p-6 text-center border-2 border-dashed border-[#DDD6C8] text-[#525B66] font-bold">
                   ບໍ່ພົບສິນຄ້າທີ່ຄົ້ນຫາ
                 </div>
