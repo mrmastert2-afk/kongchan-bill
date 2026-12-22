@@ -305,3 +305,31 @@ export function groupRevenueByPeriod(
       };
     });
 }
+
+export function getProductPopularityMap(
+  bills: BillWithItems[]
+): { byId: Map<string, number>; byName: Map<string, number> } {
+  const byId = new Map<string, number>();
+  const byName = new Map<string, number>();
+  for (const bill of bills) {
+    for (const item of bill.bill_items || []) {
+      if (item.product_id) {
+        byId.set(item.product_id, (byId.get(item.product_id) || 0) + 1);
+      }
+      const key = (item.item_name || '').trim();
+      if (key) {
+        byName.set(key, (byName.get(key) || 0) + 1);
+      }
+    }
+  }
+  return { byId, byName };
+}
+
+export function getOrderCountForProduct(
+  product: { id: string; name: string },
+  pop: { byId: Map<string, number>; byName: Map<string, number> }
+): number {
+  const byIdCount = pop.byId.get(product.id) || 0;
+  const byNameCount = pop.byName.get(product.name.trim()) || 0;
+  return Math.max(byIdCount, byNameCount);
+}

@@ -22,6 +22,8 @@ import {
   formatMoney,
   formatNumber,
   formatQty,
+  getOrderCountForProduct,
+  getProductPopularityMap,
 } from '../lib/billing';
 import { downloadBillImage, renderBillToBlob, shareBillImage } from '../lib/exportBill';
 import { uploadBillImageToGDrive, type GDriveUploadResult } from '../lib/gdrive';
@@ -42,6 +44,7 @@ import {
 interface CreateBillPageProps {
   shop: Shop;
   products: Product[];
+  bills: BillWithItems[];
   draft: DraftBill;
   initialStep?: 1 | 2 | 3;
   onChangeDraft: (next: DraftBill) => void;
@@ -54,6 +57,7 @@ interface CreateBillPageProps {
 export const CreateBillPage: React.FC<CreateBillPageProps> = ({
   shop,
   products,
+  bills,
   draft,
   initialStep = 1,
   onChangeDraft,
@@ -87,24 +91,46 @@ export const CreateBillPage: React.FC<CreateBillPageProps> = ({
     setStep(initialStep);
   }, [initialStep]);
 
+  const popularity = useMemo(() => getProductPopularityMap(bills), [bills]);
+
+  const sortedProducts = useMemo(
+    () =>
+      [...products].sort((a, b) => {
+        const diff =
+          getOrderCountForProduct(b, popularity) - getOrderCountForProduct(a, popularity);
+        if (diff !== 0) return diff;
+        return a.sort_order - b.sort_order;
+      }),
+    [products, popularity]
+  );
+
+  const hasPopularItems = useMemo(
+    () => sortedProducts.some((p) => getOrderCountForProduct(p, popularity) > 0),
+    [sortedProducts, popularity]
+  );
+
   const categories = useMemo(() => {
     const set = new Set<string>(PRODUCT_CATEGORIES);
     for (const p of products) {
       if (p.category?.trim()) set.add(p.category.trim());
     }
-    return ['ທັງໝົດ', ...Array.from(set)];
-  }, [products]);
+    const base = hasPopularItems ? ['ທັງໝົດ', '⭐ ຂາຍດີ'] : ['ທັງໝົດ'];
+    return [...base, ...Array.from(set)];
+  }, [products, hasPopularItems]);
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return products.filter((p) => {
-      if (category !== 'ທັງໝົດ' && p.category !== category) return false;
+    return sortedProducts.filter((p) => {
+      if (category === '⭐ ຂາຍດີ' && getOrderCountForProduct(p, popularity) === 0) return false;
+      if (category !== 'ທັງໝົດ' && category !== '⭐ ຂາຍດີ' && p.category !== category) {
+        return false;
+      }
       if (q && !p.name.toLowerCase().includes(q) && !p.category.toLowerCase().includes(q)) {
         return false;
       }
       return true;
     });
-  }, [products, category, search]);
+  }, [sortedProducts, category, search, popularity]);
 
   const customDraftItems = useMemo(
     () => draft.items.filter((it) => !it.product_id),
@@ -588,6 +614,7 @@ export const CreateBillPage: React.FC<CreateBillPageProps> = ({
                     : convertUnitPrice(p.price_thb, draft.currency, draft.exchange_rate);
                   const lineTotal = inCart ? calculateLineTotal(inCart.quantity, inCart.unit_price) : 0;
                   const isEditingPrice = inCart && editingPriceId === inCart.localId;
+                  const orderCount = getOrderCountForProduct(p, popularity);
 
                   return (
                     <div
@@ -600,8 +627,15 @@ export const CreateBillPage: React.FC<CreateBillPageProps> = ({
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="text-lg font-bold text-[#1A1C1E] leading-snug">
-                            {p.name}
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-lg font-bold text-[#1A1C1E] leading-snug">
+                              {p.name}
+                            </span>
+                            {orderCount > 0 && (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#FEF3DC] text-[#A65E00] border border-[#D98200]/40 text-xs font-bold whitespace-nowrap">
+                                ⭐ ຂາຍດີ ({orderCount})
+                              </span>
+                            )}
                           </div>
                           <div className="flex flex-wrap items-center gap-2 mt-1">
                             <span className="text-base font-bold text-[#1B3A5C] tabular">

@@ -275,6 +275,7 @@ export const App: React.FC = () => {
         <CreateBillPage
           shop={shop}
           products={products}
+          bills={bills}
           draft={draft}
           initialStep={createInitialStep}
           onChangeDraft={setDraft}
