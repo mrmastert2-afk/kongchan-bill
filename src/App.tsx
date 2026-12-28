@@ -3,7 +3,8 @@ import type { Session } from '@supabase/supabase-js';
 import { RefreshCw } from 'lucide-react';
 import { supabase } from './lib/supabase';
 import { fetchBillsWithItems, fetchProducts, initializeAndLoadShop } from './lib/api';
-import { generateNextBillNo, getTodayIso } from './lib/billing';
+import { billNoHead, generateNextBillNo, getTodayIso } from './lib/billing';
+import { getLastIssuedSeq, recordIssuedBillNos } from './lib/billCounter';
 import { BottomNav } from './components/BottomNav';
 import { Toast, type ToastMessage } from './components/Toast';
 import { AuthPage } from './pages/AuthPage';
@@ -22,10 +23,14 @@ import type {
 
 function makeEmptyDraft(shop: Shop, existingBills: BillWithItems[]): DraftBill {
   const today = getTodayIso();
+  const prefix = shop.bill_prefix || 'B';
+  // Count from the highest number ever saved, not only from bills still in
+  // history, so deleting history never makes a number repeat.
   const billNo = generateNextBillNo(
-    shop.bill_prefix || 'B',
+    prefix,
     today,
-    existingBills.map((b) => b.bill_no)
+    existingBills.map((b) => b.bill_no),
+    getLastIssuedSeq(shop.id, billNoHead(prefix, today))
   );
   return {
     bill_no: billNo,
@@ -107,6 +112,12 @@ export const App: React.FC = () => {
         fetchProducts(loadedShop.id),
         fetchBillsWithItems(loadedShop.id),
       ]);
+      // Remember every bill number already in history (safe start for
+      // installs that had bills before this counter existed).
+      recordIssuedBillNos(
+        loadedShop.id,
+        loadedBills.map((b) => b.bill_no)
+      );
       setShop(loadedShop);
       setProducts(loadedProducts);
       setBills(loadedBills);
@@ -175,6 +186,7 @@ export const App: React.FC = () => {
   };
 
   const handleBillSaved = (saved: BillWithItems) => {
+    recordIssuedBillNos(saved.shop_id, [saved.bill_no]);
     setBills((prev) => {
       const exists = prev.some((b) => b.id === saved.id);
       const next = exists ? prev.map((b) => (b.id === saved.id ? saved : b)) : [saved, ...prev];
