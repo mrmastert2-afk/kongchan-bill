@@ -149,15 +149,38 @@ export function getCurrentMonthIso(): string {
   return getTodayIso().slice(0, 7);
 }
 
+/** The part of a bill number before its running number, e.g. "B-202612-". */
+export function billNoHead(prefix: string, dateIso: string): string {
+  const safePrefix = (prefix || 'B').trim().toUpperCase();
+  const ym = (dateIso || getTodayIso()).slice(0, 7).replace('-', '');
+  return `${safePrefix}-${ym}-`;
+}
+
+/**
+ * Splits a bill number such as "B-202612-007" into its head ("B-202612-")
+ * and running number (7). Returns null when it has no numeric tail.
+ */
+export function splitBillNo(billNo: string): { head: string; seq: number } | null {
+  const match = /^(.*-)(\d+)$/.exec((billNo || '').trim());
+  if (!match) return null;
+  const seq = parseInt(match[2], 10);
+  if (!Number.isFinite(seq)) return null;
+  return { head: match[1], seq };
+}
+
+/**
+ * Next bill number for the month. `lastIssuedSeq` is the highest running
+ * number ever saved for this head (kept apart from the history list), so a
+ * number is never handed out again after bills are deleted.
+ */
 export function generateNextBillNo(
   prefix: string,
   dateIso: string,
-  existingBillNos: string[]
+  existingBillNos: string[],
+  lastIssuedSeq = 0
 ): string {
-  const safePrefix = (prefix || 'B').trim().toUpperCase();
-  const ym = (dateIso || getTodayIso()).slice(0, 7).replace('-', '');
-  const head = `${safePrefix}-${ym}-`;
-  let maxSeq = 0;
+  const head = billNoHead(prefix, dateIso);
+  let maxSeq = Number.isFinite(lastIssuedSeq) && lastIssuedSeq > 0 ? Math.floor(lastIssuedSeq) : 0;
   for (const no of existingBillNos) {
     if (no && no.startsWith(head)) {
       const tail = no.slice(head.length);

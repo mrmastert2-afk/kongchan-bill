@@ -159,6 +159,12 @@ describe('formatting and bill numbers', () => {
       generateNextBillNo('B', '2026-12-21', ['B-202612-001', 'B-202612-009', 'B-202611-050'])
     ).toBe('B-202612-010');
   });
+
+  it('keeps counting from the last saved number after history is deleted', () => {
+    expect(generateNextBillNo('B', '2026-12-21', [], 9)).toBe('B-202612-010');
+    expect(generateNextBillNo('B', '2026-12-21', ['B-202612-003'], 9)).toBe('B-202612-010');
+    expect(generateNextBillNo('B', '2026-12-21', ['B-202612-012'], 9)).toBe('B-202612-013');
+  });
 });
 
 describe('filterBills and summarizeBills', () => {
