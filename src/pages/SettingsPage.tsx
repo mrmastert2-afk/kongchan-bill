@@ -47,7 +47,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   onToast,
 }) => {
   const [name, setName] = useState(shop.name);
-  const [phone, setPhone] = useState(shop.phone);
+  const [phone, setPhone] = useState(String(shop.phone ?? ''));
   const [address, setAddress] = useState(shop.address);
   const [defaultCurrency, setDefaultCurrency] = useState<Currency>(shop.default_currency);
   const [exchangeRate, setExchangeRate] = useState(String(shop.exchange_rate_thb_to_lak || 660));
@@ -280,7 +280,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           <div>
             <label className="block text-sm font-bold text-[#1A1C1E] mb-1">ເບີໂທຮ້ານ</label>
             <input
-              type="text"
+              type="tel"
+              inputMode="tel"
+              placeholder="020 xxxx xxxx"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               className="w-full min-h-[52px] px-4 rounded-2xl border-2 border-[#CBD5E1] bg-[#FAF9F6] text-lg font-semibold tabular"

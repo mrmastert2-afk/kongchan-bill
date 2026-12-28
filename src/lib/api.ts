@@ -1,11 +1,17 @@
 import { supabase } from './supabase';
 import { calculateLineTotal } from './billing';
+import { normalizeLaoPhone } from './phone';
 import type { BillWithItems, DraftBill, PaymentStatus, Product, Shop } from '../types';
 
 export async function initializeAndLoadShop(): Promise<Shop> {
   const { data, error } = await supabase.rpc('initialize_shop_for_user');
   if (error) throw new Error(error.message || 'ໂຫຼດຂໍ້ມູນຮ້ານບໍ່ສຳເລັດ');
-  return data as Shop;
+  return normalizeShop(data as Shop);
+}
+
+// Phones are text. Older saved values may have lost their leading 0, so put it back on load.
+function normalizeShop(shop: Shop): Shop {
+  return { ...shop, phone: normalizeLaoPhone(shop.phone) };
 }
 
 export async function updateShop(
@@ -30,14 +36,16 @@ export async function updateShop(
     >
   >
 ): Promise<Shop> {
+  const cleanPatch =
+    patch.phone === undefined ? patch : { ...patch, phone: normalizeLaoPhone(patch.phone) };
   const { data, error } = await supabase
     .from('shops')
-    .update(patch)
+    .update(cleanPatch)
     .eq('id', shopId)
     .select()
     .single();
   if (error) throw new Error(error.message || 'ບັນທຶກຂໍ້ມູນຮ້ານບໍ່ສຳເລັດ');
-  return data as Shop;
+  return normalizeShop(data as Shop);
 }
 
 export async function fetchProducts(shopId: string): Promise<Product[]> {
